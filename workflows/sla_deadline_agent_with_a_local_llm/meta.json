@@ -1,0 +1,28 @@
+{
+  "name": "SLA deadline agent with a local LLM",
+  "category": "ai",
+  "description": "An AI agent that runs on Qwen3 8B in Ollama and calls a tool before it answers. It looks up the current time with the Get current date tool and works out the first-response deadline for a high-priority support ticket, four hours later. The model and the tool both run on your own machine, so nothing leaves your network.",
+  "shortDescription": "A local Qwen3 agent that checks the time with a tool and works out a ticket's SLA deadline.",
+  "author": {
+    "name": "Ivica Cardic",
+    "email": "",
+    "role": "",
+    "socialLinks": ""
+  },
+  "keyFeatures": [
+    "Runs on a local Qwen3 8B model through Ollama, so no data leaves your network",
+    "Tool calling: the agent looks up the current time instead of guessing it",
+    "Thinking is off, so the tool call and the answer take about 2 seconds on an Apple M3 Max"
+  ],
+  "prerequisites": [
+    "Ollama installed and running (https://ollama.com), reachable from ByteChef",
+    "The qwen3:8b model pulled with `ollama pull qwen3:8b` (about 5 GB on disk, about 10 GB of memory while loaded)",
+    "An Ollama connection in ByteChef whose URL points at the Ollama server (http://localhost:11434 by default, http://host.docker.internal:11434 when ByteChef runs in Docker)"
+  ],
+  "idealFor": "Teams that want to try AI agents with tools on their own hardware before sending any data to a hosted model.",
+  "steps": [
+    "Trigger: run on demand.",
+    "The agent calls Get current date, adds the four-hour SLA, and replies with the current time and the deadline."
+  ],
+  "screenshot": "screenshot.png"
+}

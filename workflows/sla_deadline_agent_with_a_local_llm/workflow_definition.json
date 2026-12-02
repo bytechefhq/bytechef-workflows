@@ -1,0 +1,77 @@
+{
+    "label": "SLA deadline agent with a local LLM",
+    "description": "An AI agent running on Qwen3 8B in your own Ollama works out the first-response deadline for a high-priority support ticket. It calls the Get current date tool instead of guessing the time, then answers with the current time and a deadline four hours later. Nothing leaves your network.",
+    "inputs": [],
+    "triggers": [
+        {
+            "label": "Manual",
+            "description": "Starts the workflow when you click Run.",
+            "name": "trigger_1",
+            "type": "manual/v1/manual"
+        }
+    ],
+    "tasks": [
+        {
+            "label": "Compute SLA deadline",
+            "description": "The agent follows the system prompt: it calls the Get current date tool first, then replies with the current time and the deadline for the first response, four hours later. It thinks with Qwen3 8B running in your own Ollama.",
+            "name": "aiAgent_1",
+            "type": "aiAgent/v1/chat",
+            "parameters": {
+                "format": "SIMPLE",
+                "systemPrompt": "High-priority tickets must get a first response within 4 hours. Always call the Get current date tool first, then reply with the current time and the exact SLA deadline. Do not guess the date.",
+                "userPrompt": "A high-priority support ticket just arrived. When is the first response due?",
+                "response": {
+                    "responseFormat": "TEXT"
+                }
+            },
+            "clusterElements": {
+                "model": {
+                    "label": "Ollama",
+                    "description": "The model the agent thinks with: Qwen3 8B running in your own Ollama. It decides when to call the date tool and writes the answer. Needs an Ollama connection whose URL points at your Ollama server.",
+                    "name": "ollama_1",
+                    "type": "ollama/v1/model",
+                    "parameters": {
+                        "model": "qwen3:8b",
+                        "thinking": false
+                    }
+                },
+                "tools": [
+                    {
+                        "label": "Get current date",
+                        "description": "A tool the agent can call. It returns the current date and time in UTC, which the agent adds four hours to.",
+                        "name": "dateHelper_1",
+                        "type": "dateHelper/v1/getCurrentDate",
+                        "parameters": {
+                            "timeZone": "UTC",
+                            "dateFormat": "yyyy-MM-dd'T'HH:mm:ss"
+                        }
+                    }
+                ]
+            },
+            "metadata": {
+                "ui": {
+                    "dynamicPropertyTypes": {}
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "ui": {
+            "stickyNotes": [
+                {
+                    "color": "yellow",
+                    "content": "## Start here: a local agent with one tool\n\nThe **Compute SLA deadline** agent runs on Qwen3 8B in your own Ollama and has one tool, **Get current date**.\n\n1. Run `ollama pull qwen3:8b` on your Ollama server.\n2. Open the **Ollama** model inside the agent and add an Ollama connection (`http://localhost:11434`, or `http://host.docker.internal:11434` when ByteChef runs in Docker).\n3. Click **Test**, then open the agent's **Output** tab to see the current time and the deadline.",
+                    "id": "setup-note-sla-deadline-agent-with-a-local-llm",
+                    "position": {
+                        "x": 20,
+                        "y": 590
+                    },
+                    "size": {
+                        "height": 320,
+                        "width": 480
+                    }
+                }
+            ]
+        }
+    }
+}
