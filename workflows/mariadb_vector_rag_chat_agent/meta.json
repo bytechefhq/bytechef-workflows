@@ -1,0 +1,32 @@
+{
+  "name": "Answer questions from MariaDB Vector with a RAG AI agent and MariaDB chat memory",
+  "category": "ai",
+  "description": "A hosted chat AI agent that answers questions from a MariaDB Vector knowledge base. For every message, Question Answer RAG embeds the question, fetches the five closest chunks above the similarity threshold from MariaDB and adds them to the prompt. The system prompt makes the agent refuse when the knowledge base has no answer, and JDBC Chat Memory keeps each conversation's last 10 turns in the same MariaDB database.",
+  "shortDescription": "Chat with your documents in MariaDB Vector, with conversation memory in MariaDB.",
+  "author": {
+    "name": "Matija Petanjek",
+    "email": "",
+    "role": "",
+    "socialLinks": ""
+  },
+  "keyFeatures": [
+    "Question Answer RAG over MariaDB Vector with Top K and Similarity Threshold",
+    "System prompt that refuses instead of guessing when retrieval finds nothing",
+    "JDBC Chat Memory in MariaDB with a 10-turn window per conversation",
+    "Streaming answers in ByteChef's hosted chat"
+  ],
+  "prerequisites": [
+    "A MariaDB Vector knowledge base, for example filled by the Load a PDF into MariaDB Vector for RAG template",
+    "A MariaDB Vector Store connection with the same table, distance type and dimensions as ingestion",
+    "An OpenAI connection for the chat model and the embedding model",
+    "A MySQL connection pointing at MariaDB for the chat memory, whose user has CREATE and REFERENCES on AI_SESSION and AI_SESSION_EVENT"
+  ],
+  "idealFor": "Teams that want an internal assistant answering from their own documents, with the knowledge base and the conversation history in one MariaDB database.",
+  "steps": [
+    "Trigger: a user sends a message in the hosted chat.",
+    "Embed the question and fetch the closest chunks from MariaDB Vector.",
+    "Answer from those chunks with an OpenAI model, or say the answer is not in the knowledge base.",
+    "Store the turn in MariaDB chat memory so follow-up questions keep their context."
+  ],
+  "screenshot": "screenshot.png"
+}

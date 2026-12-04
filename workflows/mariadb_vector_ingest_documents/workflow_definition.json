@@ -1,0 +1,93 @@
+{
+    "label": "Load a PDF into MariaDB Vector for RAG",
+    "description": "Downloads a PDF, extracts its text, splits it into chunks, embeds each chunk with OpenAI and stores the chunks with their vectors and metadata in a MariaDB Vector table, ready for a RAG AI agent.",
+    "inputs": [],
+    "triggers": [
+        {
+            "description": "Starts a run when you click Run. Swap it for a Schedule trigger to refresh the knowledge base on its own.",
+            "label": "Manual",
+            "name": "trigger_1",
+            "type": "manual/v1/manual"
+        }
+    ],
+    "tasks": [
+        {
+            "description": "Downloads the document as a file. To follow along it fetches the sample Acme employee handbook; replace the URI with your own PDF.",
+            "label": "Download Document",
+            "name": "httpClient_1",
+            "type": "httpClient/v1/get",
+            "parameters": {
+                "uri": "https://blog.bytechef.io/blogs/mariadb-vector-rag-agent/acme-employee-handbook.pdf",
+                "responseType": "BINARY",
+                "responseContentType": "application/pdf",
+                "responseFilename": "acme-employee-handbook.pdf",
+                "followRedirect": true
+            }
+        },
+        {
+            "description": "Reads the file with Tika, splits it into chunks of about 800 tokens, embeds every chunk with text-embedding-3-small and inserts the chunks into MariaDB Vector, tagged with source and version.",
+            "label": "Load Documents",
+            "name": "mariaDbVectorStore_1",
+            "type": "mariaDbVectorStore/v1/load",
+            "parameters": {
+                "additionalMetadata": {
+                    "source": "handbook",
+                    "version": "2026-10"
+                }
+            },
+            "clusterElements": {
+                "documentReader": {
+                    "label": "Tika Document Reader",
+                    "name": "documentReader_1",
+                    "type": "documentReader/v1/tika",
+                    "parameters": {
+                        "document": "${httpClient_1}"
+                    }
+                },
+                "documentTransformer": [
+                    {
+                        "label": "Token Text Splitter",
+                        "name": "documentSplitter_1",
+                        "type": "documentSplitter/v1/tokenTextSplitter",
+                        "parameters": {
+                            "tokenTextSplitter": {
+                                "defaultChunkSize": 800,
+                                "minChunkSizeChars": 350,
+                                "minChunkLengthToEmbed": 5,
+                                "maxNumChunks": 10000,
+                                "keepSeparator": true
+                            }
+                        }
+                    }
+                ],
+                "embedding": {
+                    "label": "OpenAI Embedding",
+                    "name": "openAi_1",
+                    "type": "openAi/v1/embedding",
+                    "parameters": {
+                        "model": "text-embedding-3-small"
+                    }
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "ui": {
+            "stickyNotes": [
+                {
+                    "color": "blue",
+                    "id": "setup-note-mariadb-vector-ingest-documents",
+                    "position": {
+                        "x": 1200,
+                        "y": 50
+                    },
+                    "size": {
+                        "height": 540,
+                        "width": 480
+                    },
+                    "content": "## Setup\n\nThis workflow fills a **MariaDB Vector** knowledge base. The [step-by-step tutorial](https://blog.bytechef.io/blogs/mariadb-vector-rag-agent) walks through every setting.\n\n1. **MariaDB 11.7 or newer.** Create a `knowledge` database. For production, create the table yourself with [`mariadb-setup.sql`](https://blog.bytechef.io/blogs/mariadb-vector-rag-agent/mariadb-setup.sql): it adds a vector index with `DISTANCE=cosine`, which searches need to use the index.\n2. **MariaDB Vector Store connection.** JDBC URL `jdbc:mariadb://<host>:3306/knowledge`, **Table Name** `vector_store`, **Distance Type** `Cosine`, **Dimensions** `1536`. Turn **Initialize Schema** on only if you skipped the SQL script. Select it on **Load Documents**.\n3. **OpenAI connection.** Select it on **OpenAI Embedding**. Use the same embedding model in the agent that answers from this table.\n4. **Your document.** Replace the URI on **Download Document**, and change `source` and `version` under **Additional Metadata**.\n5. **Run it**, then check the rows: `SELECT COUNT(*) FROM knowledge.vector_store;`"
+                }
+            ]
+        }
+    }
+}
