@@ -1,0 +1,103 @@
+{
+    "label": "Answer questions from MariaDB Vector with a RAG AI agent and MariaDB chat memory",
+    "description": "A hosted chat AI agent that retrieves the closest chunks from a MariaDB Vector knowledge base for every question, answers only from them, and keeps each conversation's memory in the same MariaDB database.",
+    "inputs": [],
+    "triggers": [
+        {
+            "description": "Starts a run each time a user sends a message in the hosted chat. It provides the message text and the conversation ID used by the memory.",
+            "label": "New Chat Request",
+            "name": "trigger_1",
+            "type": "chat/v1/newChatRequest",
+            "parameters": {
+                "mode": 1
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "description": "Streams an answer grounded in the knowledge base. Question Answer RAG adds the retrieved chunks to the question, and JDBC Chat Memory keeps the last 10 turns in MariaDB.",
+            "label": "AI Agent",
+            "name": "aiAgent_1",
+            "type": "aiAgent/v1/streamChat",
+            "parameters": {
+                "format": "SIMPLE",
+                "systemPrompt": "You are the Acme employee handbook assistant. Answer only from the handbook context you are given. If the context does not contain the answer, say you could not find it in the handbook and suggest asking HR. Quote the relevant policy name when you can, keep answers under 120 words, and never invent numbers, dates or amounts.",
+                "userPrompt": "${trigger_1.message}"
+            },
+            "clusterElements": {
+                "model": {
+                    "label": "OpenAI Model",
+                    "name": "openAi_1",
+                    "type": "openAi/v1/model",
+                    "parameters": {
+                        "model": "gpt-5-mini"
+                    }
+                },
+                "rag": {
+                    "label": "Question Answer RAG",
+                    "name": "questionAnswerRag_1",
+                    "type": "questionAnswerRag/v1/rag",
+                    "parameters": {
+                        "topK": 5,
+                        "similarityThreshold": 0.3
+                    },
+                    "clusterElements": {
+                        "vectorStore": {
+                            "label": "MariaDB VectorStore",
+                            "name": "mariaDbVectorStore_1",
+                            "type": "mariaDbVectorStore/v1/vectorStore",
+                            "parameters": {},
+                            "clusterElements": {
+                                "embedding": {
+                                    "label": "OpenAI Embedding",
+                                    "name": "openAi_2",
+                                    "type": "openAi/v1/embedding",
+                                    "parameters": {
+                                        "model": "text-embedding-3-small"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "chatMemory": {
+                    "label": "JDBC Chat Memory",
+                    "name": "jdbcChatMemory_1",
+                    "type": "jdbcChatMemory/v2/chatMemory",
+                    "parameters": {
+                        "conversationId": "${trigger_1.conversationId}",
+                        "compactionStrategy": "TURN_WINDOW",
+                        "maxTurns": 10
+                    },
+                    "clusterElements": {
+                        "dataSource": {
+                            "label": "MySQL Data Source",
+                            "name": "mysql_1",
+                            "type": "mysql/v1/dataSource",
+                            "parameters": {}
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "ui": {
+            "stickyNotes": [
+                {
+                    "color": "blue",
+                    "id": "setup-note-mariadb-vector-rag-chat-agent",
+                    "position": {
+                        "x": 1300,
+                        "y": 50
+                    },
+                    "size": {
+                        "height": 600,
+                        "width": 480
+                    },
+                    "content": "## Setup\n\nThis agent answers from the knowledge base that the **Load a PDF into MariaDB Vector for RAG** template fills. The [step-by-step tutorial](https://blog.bytechef.io/blogs/mariadb-vector-rag-agent) explains every setting.\n\n1. **MariaDB Vector Store connection** on **MariaDB VectorStore**: the same table, **Distance Type** `Cosine` and **Dimensions** `1536` as ingestion.\n2. **OpenAI connection** on **OpenAI Model** and **OpenAI Embedding**. The embedding model must be the one used for ingestion.\n3. **MySQL connection** on **MySQL Data Source**, pointing at your MariaDB `knowledge` database. MariaDB speaks the MySQL protocol. The memory runs `CREATE TABLE IF NOT EXISTS` for `AI_SESSION` and `AI_SESSION_EVENT` on every start, so its user needs `CREATE` and `REFERENCES` on them.\n4. **Similarity Threshold** is `0.3`. Measure yours with Search Documents before going live.\n5. **Keep the refusal rule** in the system prompt: when retrieval finds nothing, it is what makes the agent say it could not find the answer.\n6. **Chat.** Deploy the project, enable the workflow and open its hosted chat."
+                }
+            ]
+        }
+    }
+}

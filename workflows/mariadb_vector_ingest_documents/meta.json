@@ -1,0 +1,30 @@
+{
+  "name": "Load a PDF into MariaDB Vector for RAG",
+  "category": "ai",
+  "description": "Downloads a PDF, extracts its text with Tika, splits it into chunks with the Token Text Splitter, embeds each chunk with OpenAI text-embedding-3-small and stores the chunks, vectors and metadata in a MariaDB Vector table. Every chunk is tagged with source and version, so later runs can filter, update or delete it. Pair it with the Answer questions from MariaDB Vector with a RAG AI agent and MariaDB chat memory template.",
+  "shortDescription": "Fill a MariaDB Vector knowledge base from a PDF for RAG.",
+  "author": {
+    "name": "Matija Petanjek",
+    "email": "",
+    "role": "",
+    "socialLinks": ""
+  },
+  "keyFeatures": [
+    "Loads any PDF (or other Tika-readable file) into MariaDB Vector in one Load Documents step",
+    "Token Text Splitter with chunk settings tuned for prose such as handbooks and policies",
+    "OpenAI text-embedding-3-small embeddings (1536 dimensions)",
+    "source and version metadata on every chunk, for filtered search and later updates"
+  ],
+  "prerequisites": [
+    "MariaDB 11.7 or newer with a knowledge database; run mariadb-setup.sql from the tutorial to create the table with a cosine vector index",
+    "A MariaDB Vector Store connection (Distance Type Cosine, Dimensions 1536)",
+    "An OpenAI connection for the embedding model"
+  ],
+  "idealFor": "Teams that want their documents in MariaDB as a RAG knowledge base, next to the rest of their data, without writing ingestion code.",
+  "steps": [
+    "Trigger: run the workflow manually.",
+    "Download the PDF as a file.",
+    "Read the file with Tika, split it into chunks, embed every chunk with OpenAI and insert the chunks into the MariaDB Vector table with source and version metadata."
+  ],
+  "screenshot": "screenshot.png"
+}
