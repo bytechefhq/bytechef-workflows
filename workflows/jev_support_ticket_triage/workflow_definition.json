@@ -314,8 +314,8 @@
                     "color": "blue",
                     "id": "setup-note-jev-support-ticket-triage",
                     "position": {
-                        "x": 1010,
-                        "y": 150
+                        "x": 1460,
+                        "y": 50
                     },
                     "size": {
                         "height": 680,
@@ -327,8 +327,8 @@
                     "color": "yellow",
                     "id": "how-it-works-note-jev-support-ticket-triage",
                     "position": {
-                        "x": 1010,
-                        "y": 870
+                        "x": 1460,
+                        "y": 770
                     },
                     "size": {
                         "height": 520,
