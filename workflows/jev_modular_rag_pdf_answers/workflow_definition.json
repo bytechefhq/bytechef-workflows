@@ -293,7 +293,7 @@
                             "parameters": {
                                 "allowEmptyContext": false,
                                 "promptTemplate": "Context information is below.\n\n---------------------\n{context}\n---------------------\n\nAnswer the query using only the context above, not your own knowledge. If the context does not contain the answer, say that you do not know.\n\nQuery: {query}\n\nAnswer:",
-                                "emptyContextPromptTemplate": "The document does not answer this question. Say that you do not know, in one sentence, and do not answer from your own knowledge."
+                                "emptyContextPromptTemplate": "The user asked a question that the document does not cover. Reply in one sentence that the document doesn't answer it, and do not answer from your own knowledge."
                             }
                         }
                     }
