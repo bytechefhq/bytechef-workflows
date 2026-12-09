@@ -150,10 +150,13 @@ from the workflow definition automatically.
 | `marketing` | Marketing |
 | `it` | IT Ops |
 | `documentOps` | Document Ops |
+| `getting-started` | Getting started |
 | `other` | Other |
 
 Note the exact spelling of `documentOps` (camelCase). An ID outside this list never matches a filter,
-which leaves the template unreachable by category.
+which leaves the template unreachable by category. `getting-started` is for connection-free templates
+that teach how ByteChef works. The website filters on it, but the ByteChef app has no filter for it
+yet, so in the app these templates show under All with a raw `getting-started` badge.
 
 ## 4. Add `screenshot.png` (optional)
 
@@ -188,6 +191,7 @@ templates, nothing is unpacked into folders in this repository: the zip is store
 ```
 projects/
   customer_onboarding.zip
+    template.json              <- author, categories, template description and version
     project.json               <- project name and description
     workflow-<uuid>.json       <- one per workflow
 ```
@@ -196,8 +200,12 @@ projects/
   template zip, so put nothing else there.
 - All files sit at the root of the zip, exactly as ByteChef exported them. A zip that wraps them in a
   folder is skipped, because the files are matched by exact name.
-- The zip **must** contain `project.json` and at least one `workflow-*.json`. If either is missing,
-  the template is skipped and never appears.
+- The zip **must** contain `template.json`, `project.json` and at least one `workflow-*.json`. If
+  `template.json` or `project.json` is missing, the template is skipped and never appears; without any
+  `workflow-*.json` the template has no workflows. ByteChef's **Export** does not add
+  `template.json`; you write it yourself (see [step 3](#3-add-templatejson)).
+- The workflows are listed in the app in the order of their entries in the zip, so add them in the
+  order a user should open them.
 - Name the zip in `lower_snake_case`: no spaces, no dashes. Examples: `customer_onboarding.zip`,
   `invoice_processing.zip`. The file name becomes the template's permanent identifier and part of its
   URL. Renaming it later breaks every existing link, so choose it carefully the first time.
@@ -215,40 +223,75 @@ Open the project's settings menu in ByteChef and choose **Export**. You get a zi
 
 `project.json` holds the project's `name` and `description`. Both are shown to users on the
 template card, so make them meaningful before you export: the description should say in two to four
-sentences what the project does, concretely.
+sentences what the project does, concretely. Create the workflows in the order a user should open
+them: the export usually keeps that order. Check it before you zip (see [step 4](#4-zip-it)).
 
 Unzip the export and clean the workflow files up the same way as for a workflow template:
 
 - **Remove anything private.** Personal email addresses, internal channel names, credentials,
   customer data, real record IDs from a production account. Replace them with neutral placeholders.
 - **Keep the exported formatting.** Each `workflow-<uuid>.json` is the workflow definition exactly as
-  ByteChef exported it. Edit values inside it, but do not reformat or rename the file.
+  ByteChef exported it: a JSON string that holds the definition text. The file must stay a JSON
+  string; a plain JSON object makes the template skipped. Edit values inside it, but do
+  not reformat or rename the file. It is easier to fix a workflow in ByteChef and export again.
 - **Check `label` and `description`** of every workflow. They are shown on the template's detail
   page.
 
 Do not add component names or triggers anywhere. Those are taken from the workflow definitions
 automatically.
 
-## 3. Zip it
+## 3. Add `template.json`
 
-Zip `project.json` and the `workflow-*.json` files so that they are at the root of the archive, and
-save it as `projects/<lower_snake_case_name>.zip`:
+Create `template.json` next to `project.json` in the unzipped export. ByteChef reads the template's
+metadata from it, and skips the whole zip when it is missing or not valid JSON:
+
+```json
+{
+    "authorName": "Jane Doe",
+    "authorRole": "Automation Engineer",
+    "authorEmail": "",
+    "authorSocialLinks": "https://github.com/janedoe",
+    "categories": ["support"],
+    "description": "Routes new support tickets to the right team and tells the customer what happens next.",
+    "lastModifiedDate": "2026-12-09T09:00:00Z",
+    "projectVersion": 1
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `authorName`, `authorRole`, `authorEmail`, `authorSocialLinks` | string | `authorName` is shown on the template card; the other three are stored but not shown in the app today. Leave a field as an empty string if you would rather not fill it in. |
+| `categories` | string[] | One or more IDs from the [category list](#categories). Without any, the template is filed under `other`. |
+| `description` | string | One or two sentences about the template. |
+| `lastModifiedDate` | string | ISO-8601 instant, e.g. `2026-12-09T09:00:00Z`. Update it when you change the template. |
+| `projectVersion` | number | `1` for a new template. |
+
+The keys differ from a workflow template's `meta.json`: the author fields are flat strings, not an
+`author` object, and `categories` is a list. A misspelled key is ignored without any error, so the
+template loses that value (no author, filed under `other`, no description). A `lastModifiedDate`
+date without a time and `Z` (e.g. `2026-12-09`) fails to parse, and the whole template is skipped.
+
+## 4. Zip it
+
+Zip `template.json`, `project.json` and the `workflow-*.json` files so that they are at the root of
+the archive, and save it as `projects/<lower_snake_case_name>.zip`. List the workflow files in the
+order users should open them; `workflow-*.json` adds them alphabetically by UUID instead:
 
 ```
 cd <unzipped export>
-zip ../customer_onboarding.zip project.json workflow-*.json
+zip ../customer_onboarding.zip template.json project.json workflow-<first>.json workflow-<second>.json
 ```
 
 Screenshots are not part of a project template. Attach them to the pull request instead.
 
-## 4. Open a pull request
+## 5. Open a pull request
 
-One template per pull request. In the description, say what the project automates, which
-[categories](#categories) it belongs to, how you want to be credited (name, role, a GitHub, LinkedIn
-or X link), and confirm you ran every workflow successfully. Before opening it, check:
+One template per pull request. In the description, say what the project automates and confirm you
+ran every workflow successfully. Before opening it, check:
 
 - [ ] The file is `projects/<lower_snake_case_name>.zip`, directly under `projects/`.
-- [ ] The zip contains `project.json` and at least one `workflow-*.json`, all at the root of the archive.
+- [ ] The zip contains `template.json`, `project.json` and at least one `workflow-*.json`, all at the root of the archive, with the workflows in the order users should open them.
+- [ ] `template.json` parses, has every field from the table, and its `categories` are IDs from the [category list](#categories).
 - [ ] `project.json` parses (`python3 -m json.tool project.json` or an editor that validates JSON) and has a non-blank `name` and a real `description`.
 - [ ] Every workflow has a meaningful `label` and `description`.
 - [ ] No credentials, personal email addresses, internal channel names or customer data anywhere in the workflow definitions.
