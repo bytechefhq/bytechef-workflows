@@ -263,6 +263,7 @@ metadata from it, and skips the whole zip when it is missing or not valid JSON:
 | `authorName`, `authorRole`, `authorEmail`, `authorSocialLinks` | string | `authorName` is shown on the template card; the other three are stored but not shown in the app today. Leave a field as an empty string if you would rather not fill it in. |
 | `categories` | string[] | One or more IDs from the [category list](#categories). Without any, the template is filed under `other`. |
 | `description` | string | One or two sentences about the template. |
+| `featured` | boolean | Optional. `true` shows the template in a wide card above the gallery grid while no category or search is applied. Leave it out for every other template, so the featured section stays short. ByteChef versions that predate the flag ignore it. |
 | `lastModifiedDate` | string | ISO-8601 instant, e.g. `2026-12-09T09:00:00Z`. Update it when you change the template. |
 | `projectVersion` | number | `1` for a new template. |
 
