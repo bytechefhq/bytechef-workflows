@@ -154,9 +154,9 @@ from the workflow definition automatically.
 | `other` | Other |
 
 Note the exact spelling of `documentOps` (camelCase). An ID outside this list never matches a filter,
-which leaves the template unreachable by category. `getting-started` is for connection-free templates
-that teach how ByteChef works. The website filters on it, but the ByteChef app has no filter for it
-yet, so in the app these templates show under All with a raw `getting-started` badge.
+which leaves the template unreachable by category. `getting-started` is for templates that teach how
+ByteChef works. The website filters on it, but the ByteChef app has no filter for it yet, so in the
+app these templates show under All with a raw `getting-started` badge.
 
 ## 4. Add `screenshot.png` (optional)
 
